@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#191009">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chord Coach">
+<meta name="description" content="Accordeur de précision et coach d'accords pour guitare. Branche l'oreille, joue, l'ampli répond.">
+<title>Chord Coach</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- grain global -->
+<svg class="grain" aria-hidden="true"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>
+
+<header class="brand">
+  <span class="screw s1"></span><span class="screw s2"></span>
+  <h1>CHORD&nbsp;COACH</h1>
+  <p class="model">MODEL CC-440 · VALVE TONE</p>
+</header>
+
+<main>
+  <!-- ===================== VUE ACCORDEUR ===================== -->
+  <section id="view-tune" class="view active">
+    <div class="faceplate tuner" id="tunerPlate">
+      <span class="screw c-tl"></span><span class="screw c-tr"></span>
+      <span class="screw c-bl"></span><span class="screw c-br"></span>
+
+      <div class="meter-label">TUNER · A=440</div>
+
+      <!-- bande strobo (canvas) -->
+      <canvas id="strobe" class="strobe" width="900" height="120"></canvas>
+
+      <!-- lecture centrale -->
+      <div class="readout">
+        <div class="note" id="noteName">—<sub id="noteOct"></sub></div>
+        <div class="direction" id="direction">
+          <span class="arrow up">▲</span>
+          <span class="dirtxt" id="dirTxt">BRANCHE & JOUE UNE CORDE</span>
+          <span class="arrow dn">▼</span>
+        </div>
+        <div class="data">
+          <span id="centsRead" class="cents">·· ¢</span>
+          <span class="sep">/</span>
+          <span id="hzRead" class="hz">—— Hz</span>
+        </div>
+      </div>
+
+      <!-- piste de désaccord -->
+      <div class="detune-track"><i class="center"></i><i class="dot" id="detuneDot"></i></div>
+    </div>
+
+    <!-- rail des cordes -->
+    <div class="string-rail" id="stringRail"></div>
+
+    <!-- presets d'accordage -->
+    <div class="presets" id="presets">
+      <button data-preset="standard" class="on">STANDARD · EADGBE</button>
+      <button data-preset="dropd">DROP&nbsp;D · DADGBE</button>
+      <button data-preset="dadgad">DADGAD</button>
+    </div>
+
+    <button id="tuneListen" class="amp-btn primary">METTRE SOUS TENSION</button>
+    <p class="micnote" id="tuneNote">Le micro répond mieux corde par corde, près du sillet.</p>
+  </section>
+
+  <!-- ===================== VUE ACCORDS ===================== -->
+  <section id="view-chords" class="view">
+    <div class="faceplate header-plate">
+      <span class="screw c-tl"></span><span class="screw c-tr"></span>
+      <div class="meter-label">CHORD COACH</div>
+      <div class="io-row">
+        <div class="seg" id="inputMode">
+          <button data-mode="auto" class="on">OREILLE</button>
+          <button data-mode="manual">MANUEL</button>
+        </div>
+        <div class="lamp-wrap"><span class="lamp" id="chordLamp"></span><span class="lampTxt" id="chordState">HORS TENSION</span></div>
+      </div>
+      <div class="manual-picker" id="manualPicker"></div>
+    </div>
+
+    <!-- accord courant : plaque de touche -->
+    <div class="chord-stage">
+      <div class="chord-head">
+        <div class="chord-name" id="curName">—</div>
+        <div class="chord-meta" id="curMeta">joue ou choisis un accord</div>
+      </div>
+      <div class="fretboard" id="curBoard"></div>
+    </div>
+
+    <div class="style-row">
+      <div class="meter-label sm">STYLE</div>
+      <div class="styles" id="styleBar"></div>
+    </div>
+
+    <div class="suggest">
+      <div class="meter-label sm">ENCHAÎNEMENTS · <span id="sugCtx">—</span></div>
+      <div class="lane" id="sugLane"><p class="empty">Joue un accord pour voir la suite.</p></div>
+    </div>
+
+    <button id="chordListen" class="amp-btn primary">METTRE SOUS TENSION</button>
+  </section>
+</main>
+
+<!-- nav style ampli -->
+<nav class="amp-nav">
+  <button data-view="view-tune" class="on"><span class="nl">TUNE</span><i class="navlamp"></i></button>
+  <button data-view="view-chords"><span class="nl">CHORDS</span><i class="navlamp"></i></button>
+</nav>
+
+<div id="install" class="install-toast" hidden>
+  <span>Installer Chord Coach sur l'écran d'accueil&nbsp;?</span>
+  <button id="installYes">INSTALLER</button>
+  <button id="installNo" class="ghost">✕</button>
+</div>
+
+<div id="installHelp" class="install-help" hidden>
+  <div class="ih-card">
+    <h3 id="ihTitle">Installer Chord Coach</h3>
+    <p id="ihWarn" class="ih-warn" hidden></p>
+    <ol id="ihSteps"></ol>
+    <button id="ihClose">J'AI COMPRIS</button>
+  </div>
+</div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

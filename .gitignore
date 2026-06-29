@@ -1,0 +1,15 @@
+# Firebase
+.firebase/
+firebase-debug.log
+*.log
+
+# Dépendances / build (le projet n'en a pas, garde-fou)
+node_modules/
+dist/
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
