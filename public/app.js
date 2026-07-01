@@ -8,6 +8,112 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const haptic = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
+  /* ---------- i18n : français si la langue du navigateur est le français, anglais sinon ---------- */
+  //  override manuel possible via ?lang=fr|en (sinon on suit la langue du navigateur)
+  const langParam = new URLSearchParams(location.search).get("lang");
+  const LANG = (langParam === "fr" || langParam === "en") ? langParam
+    : ((navigator.language || navigator.userLanguage || "").toLowerCase().startsWith("fr") ? "fr" : "en");
+  const STR = {
+    fr: {
+      metaDesc: "Accordeur de précision et coach d'accords pour guitare. Branche l'oreille, joue, l'ampli répond.",
+      micNote: "Le micro répond mieux corde par corde, près du sillet.",
+      ear: "OREILLE", manual: "MANUEL",
+      chordHint: "joue ou choisis un accord",
+      nextLabel: "ENCHAÎNEMENTS",
+      playToSee: "Joue un accord pour voir la suite.",
+      installPrompt: "Installer Chord Coach sur l'écran d'accueil ?",
+      installYes: "INSTALLER", gotIt: "J'AI COMPRIS", installTitle: "Installer Chord Coach",
+      listening: "ÉCOUTE…", plugPlay: "BRANCHE & JOUE UNE CORDE",
+      inTune: "ACCORDÉ", tuneUp: "MONTE (TENDS)", tuneDown: "DESCENDS (DÉTENDS)",
+      powerOn: "METTRE SOUS TENSION", powerOff: "COUPER",
+      lampListening: "À L'ÉCOUTE", lampStandby: "HORS TENSION",
+      picked: "choisi", detected: (n) => `détecté ${n}%`,
+      micErr: (m) => "Micro indisponible : " + m + ". Utilise MANUEL pour les accords.",
+      installTipIOS: "Astuce : ajoute Chord Coach à ton écran d'accueil", seeHow: "VOIR COMMENT",
+      styles: { Ballade: "Ballade" },
+      guideIOS: {
+        title: "Ajouter à l'écran d'accueil",
+        warn: "Sur iPhone, seule l'app <b>Safari</b> peut installer. Ouvre cette page dans Safari (et non depuis une autre app), puis recommence.",
+        steps: (glyph) => [
+          `Touche l'icône <b>Partager</b> ${glyph} dans la barre de Safari (en bas sur iPhone, en haut sur iPad).`,
+          `Fais défiler le menu puis touche <b>« Sur l'écran d'accueil »</b>.`,
+          `Touche <b>Ajouter</b> : l'icône Chord Coach apparaît sur ton écran d'accueil.`,
+        ],
+      },
+      guideAndroid: {
+        title: "Installer Chord Coach", warn: "",
+        steps: () => [
+          "Ouvre le menu <b>⋮</b> de Chrome (en haut à droite).",
+          "Touche <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.",
+          "Confirme avec <b>Installer</b>.",
+        ],
+      },
+      guideDesktop: {
+        title: "Installer Chord Coach", warn: "",
+        steps: () => [
+          "Dans Chrome ou Edge, clique sur l'icône d'<b>installation</b> à droite de la barre d'adresse (un écran avec une flèche).",
+          "Sinon, ouvre le menu <b>⋮</b> puis <b>« Installer Chord Coach »</b>.",
+          "Confirme avec <b>Installer</b>.",
+        ],
+      },
+    },
+    en: {
+      metaDesc: "Precision tuner and chord coach for guitar. Plug in your ear, play, the amp answers.",
+      micNote: "The mic responds best one string at a time, near the nut.",
+      ear: "EAR", manual: "MANUAL",
+      chordHint: "play or pick a chord",
+      nextLabel: "NEXT CHORDS",
+      playToSee: "Play a chord to see what's next.",
+      installPrompt: "Add Chord Coach to your home screen?",
+      installYes: "INSTALL", gotIt: "GOT IT", installTitle: "Install Chord Coach",
+      listening: "LISTENING…", plugPlay: "PLUG IN & PLAY A STRING",
+      inTune: "IN TUNE", tuneUp: "TUNE UP (TIGHTEN)", tuneDown: "TUNE DOWN (LOOSEN)",
+      powerOn: "POWER ON", powerOff: "POWER OFF",
+      lampListening: "LISTENING", lampStandby: "STANDBY",
+      picked: "picked", detected: (n) => `detected ${n}%`,
+      micErr: (m) => "Mic unavailable: " + m + ". Use MANUAL for chords.",
+      installTipIOS: "Tip: add Chord Coach to your home screen", seeHow: "SEE HOW",
+      styles: { Ballade: "Ballad" },
+      guideIOS: {
+        title: "Add to Home Screen",
+        warn: "On iPhone, only the <b>Safari</b> app can install. Open this page in Safari (not from another app), then try again.",
+        steps: (glyph) => [
+          `Tap the <b>Share</b> icon ${glyph} in the Safari bar (bottom on iPhone, top on iPad).`,
+          `Scroll the menu, then tap <b>“Add to Home Screen”</b>.`,
+          `Tap <b>Add</b>: the Chord Coach icon appears on your home screen.`,
+        ],
+      },
+      guideAndroid: {
+        title: "Install Chord Coach", warn: "",
+        steps: () => [
+          "Open Chrome’s <b>⋮</b> menu (top right).",
+          "Tap <b>“Install app”</b> or <b>“Add to Home screen”</b>.",
+          "Confirm with <b>Install</b>.",
+        ],
+      },
+      guideDesktop: {
+        title: "Install Chord Coach", warn: "",
+        steps: () => [
+          "In Chrome or Edge, click the <b>install</b> icon on the right of the address bar (a screen with an arrow).",
+          "Otherwise, open the <b>⋮</b> menu, then <b>“Install Chord Coach”</b>.",
+          "Confirm with <b>Install</b>.",
+        ],
+      },
+    },
+  };
+  const L = STR[LANG];
+  const t = (k) => L[k];
+  const styleLabel = (s) => (L.styles && L.styles[s]) || s;
+
+  // applique la langue tout de suite (le script est en fin de <body> : le DOM est prêt),
+  // AVANT les overrides de plateforme (iOS/Android) qui personnalisent certains libellés.
+  (function applyI18n() {
+    document.documentElement.lang = LANG;
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.content = t("metaDesc");
+    $$("[data-i18n]").forEach((el) => { const v = t(el.dataset.i18n); if (v != null) el.textContent = v; });
+  })();
+
   /* ---------- diagramme d'accord (SVG thémé) ---------- */
   function diagram(frets, size) {
     const sm = size === "sm";
@@ -86,7 +192,7 @@
     strobeAlive = false; strobeVel = 0; strobeVelTarget = 0; strobeLocked = false; isLocked = false; lockSince = 0; lastNoteKey = null;
     $("#noteName").innerHTML = "—";
     $("#noteName").classList.remove("lit");
-    $("#dirTxt").textContent = micOn ? "ÉCOUTE…" : "BRANCHE & JOUE UNE CORDE";
+    $("#dirTxt").textContent = micOn ? t("listening") : t("plugPlay");
     $("#direction").className = "direction";
     $("#centsRead").textContent = "·· ¢"; $("#hzRead").textContent = "—— Hz";
     $("#detuneDot").classList.remove("show", "locked");
@@ -97,7 +203,7 @@
 
   function onPitch(p) {
     if (p.clear) { strobeAlive = false; strobeVelTarget = 0;
-      $("#dirTxt").textContent = "ÉCOUTE…"; $("#direction").className = "direction";
+      $("#dirTxt").textContent = t("listening"); $("#direction").className = "direction";
       $("#detuneDot").classList.remove("show");
       detuneTrack.classList.remove("intune");
       $$(".pip").forEach((x) => x.classList.remove("active", "tuned"));
@@ -125,9 +231,9 @@
 
     // direction
     const dirEl = $("#direction");
-    if (Math.abs(c) <= 4) { dirEl.className = "direction locked"; $("#dirTxt").textContent = "ACCORDÉ"; }
-    else if (c < 0) { dirEl.className = "direction flat"; $("#dirTxt").textContent = "MONTE (TENDS)"; }
-    else { dirEl.className = "direction sharp"; $("#dirTxt").textContent = "DESCENDS (DÉTENDS)"; }
+    if (Math.abs(c) <= 4) { dirEl.className = "direction locked"; $("#dirTxt").textContent = t("inTune"); }
+    else if (c < 0) { dirEl.className = "direction flat"; $("#dirTxt").textContent = t("tuneUp"); }
+    else { dirEl.className = "direction sharp"; $("#dirTxt").textContent = t("tuneDown"); }
     detuneTrack.classList.toggle("intune", Math.abs(c) <= 4);
 
     // corde la plus proche
@@ -181,7 +287,7 @@
   }
   function renderSuggestions() {
     const lane = $("#sugLane");
-    if (!current) { lane.innerHTML = '<p class="empty">Joue un accord pour voir la suite.</p>'; $("#sugCtx").textContent = "—"; return; }
+    if (!current) { lane.innerHTML = `<p class="empty">${t("playToSee")}</p>`; $("#sugCtx").textContent = "—"; return; }
     const list = E.suggest(current.rootPc, current.qual, style);
     $("#sugCtx").textContent = `${E.chordName(current.rootPc, current.qual)} → ${style}`;
     lane.innerHTML = list.map((s) =>
@@ -190,14 +296,14 @@
         <span class="voicing">${s.frets.map((f) => (f < 0 ? "x" : f)).join(" ")}</span>
       </div>`).join("");
     $$(".sug-card", lane).forEach((c) => c.addEventListener("click", () => {
-      haptic(12); setChord(+c.dataset.pc, c.dataset.q, "choisi");
+      haptic(12); setChord(+c.dataset.pc, c.dataset.q, t("picked"));
     }));
   }
 
   // chips de style
   Object.keys(E.STYLES).forEach((s, i) => {
     const b = document.createElement("button");
-    b.className = "chip" + (s === style ? " on" : ""); b.textContent = s;
+    b.className = "chip" + (s === style ? " on" : ""); b.textContent = styleLabel(s);
     b.addEventListener("click", () => { style = s; $$("#styleBar .chip").forEach((x) => x.classList.remove("on")); b.classList.add("on"); renderSuggestions(); });
     $("#styleBar").appendChild(b);
   });
@@ -208,7 +314,7 @@
     .forEach(([disp, q, root]) => {
       const pc = E.NOTES.indexOf(root || disp);
       const b = document.createElement("button"); b.textContent = disp;
-      b.addEventListener("click", () => setChord(pc, q, "choisi"));
+      b.addEventListener("click", () => setChord(pc, q, t("picked")));
       $("#manualPicker").appendChild(b);
     });
   $$("#inputMode button").forEach((b) => b.addEventListener("click", () => {
@@ -229,7 +335,7 @@
     mic = E.createMic();
     mic.on("level", (l) => { /* niveau dispo si besoin */ });
     mic.on("conf", () => {});
-    mic.on("chord", (c) => setChord(c.rootPc, c.qual, `détecté ${(c.conf * 100) | 0}%`));
+    mic.on("chord", (c) => setChord(c.rootPc, c.qual, t("detected")((c.conf * 100) | 0)));
     mic.on("chordSearching", () => { if (current) {} });
     mic.on("pitch", onPitch);
     mic.on("start", () => { micOn = true; updateMicUI(); });
@@ -240,19 +346,19 @@
     try { await mic.start(viewMode()); }
     catch (e) {
       micOn = false; updateMicUI();
-      $("#tuneNote").textContent = "Micro indisponible : " + e.message + ". Utilise MANUEL pour les accords.";
+      $("#tuneNote").textContent = t("micErr")(e.message);
       if (activeView === "view-chords") $('#inputMode [data-mode="manual"]').click();
     }
   }
   function stopMic() { if (mic) mic.stop(); }
   function updateMicUI() {
-    const onLabel = "COUPER", offTune = "METTRE SOUS TENSION", offChord = "METTRE SOUS TENSION";
-    $("#tuneListen").textContent = micOn ? onLabel : offTune;
+    const onLabel = t("powerOff"), offLabel = t("powerOn");
+    $("#tuneListen").textContent = micOn ? onLabel : offLabel;
     $("#tuneListen").classList.toggle("live", micOn && activeView === "view-tune");
-    $("#chordListen").textContent = micOn ? onLabel : offChord;
+    $("#chordListen").textContent = micOn ? onLabel : offLabel;
     $("#chordListen").classList.toggle("live", micOn && activeView === "view-chords");
     $("#chordLamp").classList.toggle("live", micOn && activeView === "view-chords");
-    $("#chordState").textContent = micOn && activeView === "view-chords" ? "À L'ÉCOUTE" : "HORS TENSION";
+    $("#chordState").textContent = micOn && activeView === "view-chords" ? t("lampListening") : t("lampStandby");
     if (!micOn) tunerIdle();
   }
   $("#tuneListen").addEventListener("click", () => micOn ? stopMic() : startMic());
@@ -314,34 +420,10 @@
   const hideToast = () => { toast.hidden = true; };
 
   function installGuide() {
-    if (isIOS) return {
-      title: "Ajouter à l'écran d'accueil",
-      warn: isIOSSafari() ? ""
-        : "Sur iPhone, seule l'app <b>Safari</b> peut installer. Ouvre cette page dans Safari (et non depuis une autre app), puis recommence.",
-      steps: [
-        `Touche l'icône <b>Partager</b> ${SHARE_GLYPH} dans la barre de Safari (en bas sur iPhone, en haut sur iPad).`,
-        `Fais défiler le menu puis touche <b>« Sur l'écran d'accueil »</b>.`,
-        `Touche <b>Ajouter</b> : l'icône Chord Coach apparaît sur ton écran d'accueil.`,
-      ],
-    };
-    if (isAndroid) return {
-      title: "Installer Chord Coach",
-      warn: "",
-      steps: [
-        "Ouvre le menu <b>⋮</b> de Chrome (en haut à droite).",
-        "Touche <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.",
-        "Confirme avec <b>Installer</b>.",
-      ],
-    };
-    return {
-      title: "Installer Chord Coach",
-      warn: "",
-      steps: [
-        "Dans Chrome ou Edge, clique sur l'icône d'<b>installation</b> à droite de la barre d'adresse (un écran avec une flèche).",
-        "Sinon, ouvre le menu <b>⋮</b> puis <b>« Installer Chord Coach »</b>.",
-        "Confirme avec <b>Installer</b>.",
-      ],
-    };
+    if (isIOS) { const g = L.guideIOS;
+      return { title: g.title, warn: isIOSSafari() ? "" : g.warn, steps: g.steps(SHARE_GLYPH) }; }
+    if (isAndroid) { const g = L.guideAndroid; return { title: g.title, warn: g.warn, steps: g.steps() }; }
+    const g = L.guideDesktop; return { title: g.title, warn: g.warn, steps: g.steps() };
   }
   function openHelp() {
     const g = installGuide();
@@ -377,8 +459,8 @@
   // iOS ne déclenche jamais beforeinstallprompt : pas d'install en un tap.
   // Texte honnête + le bouton ouvre directement le guide visuel.
   if (isIOS) {
-    toast.querySelector("span").textContent = "Astuce : ajoute Chord Coach à ton écran d'accueil";
-    $("#installYes").textContent = "VOIR COMMENT";
+    toast.querySelector("span").textContent = t("installTipIOS");
+    $("#installYes").textContent = t("seeHow");
     // suggestion tardive et discrète, et seulement si jamais écartée
     if (!isStandalone() && !installDismissed()) setTimeout(showToast, 4500);
   }

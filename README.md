@@ -46,6 +46,7 @@ Signature : la plaque d'ampli fraisée (vis d'angle, grain SVG, liseré or) et s
 
 - **One-page sans scroll** à *toute* résolution : layout en colonne flex `100dvh` (`overflow:hidden`), tailles en `clamp(min, vh, max)` et paliers `@media (max-height:…)`. Vérifié de `280×653` à `768×1024`, y compris en paysage court `740×360`, sur les deux vues.
 - **Animations « ease »** sur l'accordeur pour bien *voir* le juste : le point de désaccord glisse (transition 0.24 s), le stroboscope décélère en fondu vers l'arrêt, une zone cible centrale s'allume en teal une fois accordé.
+- **Bilingue (FR / EN)** : l'interface suit la langue du navigateur — **français** si la langue est le français, **anglais** partout ailleurs. Détection à la volée (aucune dépendance), dictionnaire unique dans `app.js`, chaînes statiques via `data-i18n` et dynamiques via `t()`. Override manuel possible avec `?lang=fr` ou `?lang=en`. Les noms de styles restent universels (seul « Ballade » → « Ballad »).
 
 ## Installer sur l'écran d'accueil
 

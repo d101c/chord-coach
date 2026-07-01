@@ -7,6 +7,9 @@ firebase-debug.log
 node_modules/
 dist/
 
+# Artefacts QA (Playwright MCP)
+.playwright-mcp/
+
 # OS / éditeurs
 .DS_Store
 Thumbs.db

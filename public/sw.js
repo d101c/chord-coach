@@ -1,5 +1,5 @@
 /* Chord Coach — service worker (network-first, anti-staleness) */
-const CACHE = "chord-coach-v5";
+const CACHE = "chord-coach-v6";
 const SHELL = [
   "./",
   "index.html",

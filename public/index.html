@@ -70,8 +70,8 @@
       <button data-preset="dadgad">DADGAD</button>
     </div>
 
-    <button id="tuneListen" class="amp-btn primary">METTRE SOUS TENSION</button>
-    <p class="micnote" id="tuneNote">Le micro répond mieux corde par corde, près du sillet.</p>
+    <button id="tuneListen" class="amp-btn primary" data-i18n="powerOn">METTRE SOUS TENSION</button>
+    <p class="micnote" id="tuneNote" data-i18n="micNote">Le micro répond mieux corde par corde, près du sillet.</p>
   </section>
 
   <!-- ===================== VUE ACCORDS ===================== -->
@@ -81,10 +81,10 @@
       <div class="meter-label">CHORD COACH</div>
       <div class="io-row">
         <div class="seg" id="inputMode">
-          <button data-mode="auto" class="on">OREILLE</button>
-          <button data-mode="manual">MANUEL</button>
+          <button data-mode="auto" class="on" data-i18n="ear">OREILLE</button>
+          <button data-mode="manual" data-i18n="manual">MANUEL</button>
         </div>
-        <div class="lamp-wrap"><span class="lamp" id="chordLamp"></span><span class="lampTxt" id="chordState">HORS TENSION</span></div>
+        <div class="lamp-wrap"><span class="lamp" id="chordLamp"></span><span class="lampTxt" id="chordState" data-i18n="lampStandby">HORS TENSION</span></div>
       </div>
       <div class="manual-picker" id="manualPicker"></div>
     </div>
@@ -93,7 +93,7 @@
     <div class="chord-stage">
       <div class="chord-head">
         <div class="chord-name" id="curName">—</div>
-        <div class="chord-meta" id="curMeta">joue ou choisis un accord</div>
+        <div class="chord-meta" id="curMeta" data-i18n="chordHint">joue ou choisis un accord</div>
       </div>
       <div class="fretboard" id="curBoard"></div>
     </div>
@@ -104,11 +104,11 @@
     </div>
 
     <div class="suggest">
-      <div class="meter-label sm">ENCHAÎNEMENTS · <span id="sugCtx">—</span></div>
-      <div class="lane" id="sugLane"><p class="empty">Joue un accord pour voir la suite.</p></div>
+      <div class="meter-label sm"><span data-i18n="nextLabel">ENCHAÎNEMENTS</span> · <span id="sugCtx">—</span></div>
+      <div class="lane" id="sugLane"><p class="empty" data-i18n="playToSee">Joue un accord pour voir la suite.</p></div>
     </div>
 
-    <button id="chordListen" class="amp-btn primary">METTRE SOUS TENSION</button>
+    <button id="chordListen" class="amp-btn primary" data-i18n="powerOn">METTRE SOUS TENSION</button>
   </section>
 </main>
 
@@ -119,17 +119,17 @@
 </nav>
 
 <div id="install" class="install-toast" hidden>
-  <span>Installer Chord Coach sur l'écran d'accueil&nbsp;?</span>
-  <button id="installYes">INSTALLER</button>
+  <span data-i18n="installPrompt">Installer Chord Coach sur l'écran d'accueil&nbsp;?</span>
+  <button id="installYes" data-i18n="installYes">INSTALLER</button>
   <button id="installNo" class="ghost">✕</button>
 </div>
 
 <div id="installHelp" class="install-help" hidden>
   <div class="ih-card">
-    <h3 id="ihTitle">Installer Chord Coach</h3>
+    <h3 id="ihTitle" data-i18n="installTitle">Installer Chord Coach</h3>
     <p id="ihWarn" class="ih-warn" hidden></p>
     <ol id="ihSteps"></ol>
-    <button id="ihClose">J'AI COMPRIS</button>
+    <button id="ihClose" data-i18n="gotIt">J'AI COMPRIS</button>
   </div>
 </div>
 
