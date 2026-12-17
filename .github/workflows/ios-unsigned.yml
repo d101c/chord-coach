@@ -13,6 +13,9 @@ on:
       - "capacitor.config.json"
       - ".github/workflows/ios-unsigned.yml"
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-latest
@@ -67,3 +70,13 @@ jobs:
           name: ChordCoach-ipa
           path: ChordCoach.ipa
           retention-days: 30
+
+      # Version « ios » roulante : un lien fixe à ouvrir depuis l'iPhone
+      - name: Publication du .ipa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view ios >/dev/null 2>&1 || gh release create ios --prerelease \
+            --title "Coque iOS non signée" \
+            --notes "ChordCoach.ipa non signé, à ouvrir dans SideStore. Remplacé à chaque compilation."
+          gh release upload ios ChordCoach.ipa --clobber
