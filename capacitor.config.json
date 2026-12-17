@@ -1,0 +1,9 @@
+{
+  "appId": "app.chordcoach",
+  "appName": "Chord Coach",
+  "webDir": "public",
+  "backgroundColor": "#191009",
+  "ios": {
+    "contentInset": "never"
+  }
+}

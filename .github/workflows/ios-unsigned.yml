@@ -1,0 +1,69 @@
+# Compile la coque iOS (Capacitor) sans signature et publie un .ipa
+# à signer soi-même (SideStore, compte Apple gratuit).
+name: iOS non signé
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, ios-capacitor]
+    paths:
+      - "public/**"
+      - "package.json"
+      - "package-lock.json"
+      - "capacitor.config.json"
+      - ".github/workflows/ios-unsigned.yml"
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Versions
+        run: |
+          xcodebuild -version
+          node -v
+
+      - name: Dépendances
+        run: npm ci
+
+      - name: Projet iOS
+        run: |
+          npx cap add ios
+          PLIST=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Chord Coach écoute la guitare pour accorder et reconnaître les accords.'" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.${{ github.run_number }}" "$PLIST" || true
+          # Icône : 1024 px sans transparence, à partir de l'icône de la PWA
+          ICON=$(find ios/App/App/Assets.xcassets/AppIcon.appiconset -name '*.png' | head -1)
+          sips -s format jpeg public/icons/icon-512.png --out /tmp/icon.jpg >/dev/null
+          sips -s format png -z 1024 1024 /tmp/icon.jpg --out "$ICON" >/dev/null
+          npx cap sync ios
+
+      - name: Compilation sans signature
+        run: |
+          cd ios/App
+          if [ -d App.xcworkspace ]; then TARGET=(-workspace App.xcworkspace); else TARGET=(-project App.xcodeproj); fi
+          xcodebuild "${TARGET[@]}" -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -40
+
+      - name: Emballage .ipa
+        run: |
+          mkdir Payload
+          cp -R "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/App.app" Payload/
+          zip -qry ChordCoach.ipa Payload
+          ls -lh ChordCoach.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChordCoach-ipa
+          path: ChordCoach.ipa
+          retention-days: 30
